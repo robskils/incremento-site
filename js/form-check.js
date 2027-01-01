@@ -53,12 +53,21 @@
     render(form, st);
     return st;
   }
+  // Match the colour behind the form, not the visitor's computer.
+  function dark(el) {
+    for (; el; el = el.parentElement) {
+      var c = getComputedStyle(el).backgroundColor.match(/[\d.]+/g);
+      if (c && (c[3] === undefined || +c[3] > 0.5)) return c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11 < 128;
+    }
+    return false;
+  }
   function render(form, st) {
     load().then(function () {
       if (st.id !== undefined) return;
       st.id = window.turnstile.render(st.box, {
         sitekey: LOCAL || form.dataset.check, action: form.dataset.checkAction || 'contact',
-        appearance: 'interaction-only', size: 'flexible',
+        appearance: 'interaction-only', theme: dark(form) ? 'dark' : 'light',
+        size: form.clientWidth && form.clientWidth < 300 ? 'compact' : 'flexible',
         language: (document.documentElement.lang || 'auto').toLowerCase().slice(0, 2).replace('au', 'auto'),
         'before-interactive-callback': function () { st.box.style.cssText = 'margin:12px 0;grid-column:1/-1;flex-basis:100%'; },
         callback: function (t) { st.token = t; say(form, false); if (st.waiting) go(form, st); },
