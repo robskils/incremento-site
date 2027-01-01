@@ -75,6 +75,7 @@
       interests,
       message:   document.getElementById('message').value,
       submitted: new Date().toISOString(),
+      'cf-turnstile-response': window.formCheck.token(form),   // bot check, js/form-check.js
     };
 
     try {
